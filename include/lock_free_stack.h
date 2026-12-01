@@ -1,4 +1,4 @@
-
+#pragma once
 typedef struct node_t {
     int key;
     struct node_t* next;

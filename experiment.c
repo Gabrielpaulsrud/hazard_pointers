@@ -137,7 +137,7 @@ int main(void){
 #ifdef STACK_HP
     free(hp_record);
 #endif
-    #ifdef TEST
+#ifdef TEST
     unsigned long remainder = sum(stack);
     unsigned long expected_sum = (unsigned long)n_push_threads * (unsigned long)PUSHES * (PUSHES - 1) / 2;
     if (expected_sum != pop_sum + remainder) {
@@ -148,11 +148,11 @@ int main(void){
         printf("PASSED\nTotal sum of pushes %'lu\n", pop_sum+remainder);
         printf("Popped: %'lu\nLeft in stack: %'lu\n", pop_sum, remainder);
     }
-    #endif
+#endif
     double end_time = monotonic_seconds();
     printf("Runtime: %.6f seconds\n", end_time - start_time);
 
-    printf("Taotal number of pushes + pops %'llu\n", (unsigned long long)n_pop_threads*POPS+n_push_threads*PUSHES);
+    printf("Total number of pushes + pops %'llu\n", (unsigned long long)n_pop_threads*POPS+n_push_threads*PUSHES);
     delete_stack(stack);
 
     return 0;
