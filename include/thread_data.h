@@ -1,7 +1,7 @@
 // #include <glib.h>
 #include "utils/list.h"
 typedef struct thread_data_init_args {
-    void** hps;
+    _Atomic(void*)* hps;
     list_node_t* rlist;
     int idx;
     int r;

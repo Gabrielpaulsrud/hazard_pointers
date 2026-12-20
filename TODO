@@ -1,0 +1,12 @@
+To fix current issue of tagged list not working properly.
+* Number generation
+* Mixed jobs
+
+BUGS:
+hp_arr[hp_cnt] = NULL writes past the end of the array
+
+HP array often crashes. Look into. According to Claude:
+The hazard-pointer code is missing memory ordering. The writes to hps[...] are plain stores, and there's no full fence between publishing the hazard pointer and reading top again. Even x86 can reorder that store and load. POWER has a weaker memory model, so the hp variant could free a node another thread is still using. Use _Atomic hazard slots with seq_cst stores.
+
+However since only a single threads looks at its own indices, it should be fine right?
+Unless of course someone else frees them?

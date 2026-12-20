@@ -82,7 +82,6 @@ int pop(lf_stack_t* s, void* arg){
             atomic_fetch_add(&n_cas, 1);
         #endif
     } while(!atomic_compare_exchange_weak(&s->top, &old, new));
-    // *rlist = g_slist_prepend(*rlist, old.node);
     old.node->next = *rlist;
     *rlist = old.node;
     return old.node -> key;

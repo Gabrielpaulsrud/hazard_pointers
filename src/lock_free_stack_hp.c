@@ -26,39 +26,68 @@ void push(lf_stack_t* stack, int key, void* arg){
 int pop(lf_stack_t* stack, void* arg){
     hp_thread_data_t* hpd = arg;
     node_t* old;
-    node_t* next;
     int key;
     while(1){
         old = atomic_load(&stack->top);
         if (old == NULL) {
+            hpd->hps[hpd->idx*hpd->K] = NULL;
             return 0;
         }
         hpd->hps[hpd->idx*hpd->K] = old;
-        if(hpd->hps[hpd->idx*hpd->K] != atomic_load(&stack->top)) {
+        if(old != atomic_load(&stack->top)) {
             continue;
         }
-        next = old->next;
-        hpd->hps[hpd->idx*hpd->K+1] = next;
 
-        //Why would this be needed?
-        // It says in the paper...
-        if(hpd->hps[hpd->idx*hpd->K] != atomic_load(&stack->top)) {
-            continue;
-        }
         #ifdef TEST
             atomic_fetch_add(&n_cas, 1);
         #endif
-        if (atomic_compare_exchange_weak(&stack->top, &old, next)){
+        if (atomic_compare_exchange_weak(&stack->top, &old, old->next)){
             break;
         }
 
     }
     key = old->key;
-    retireNode(old, hpd);
     hpd->hps[hpd->idx*hpd->K] = NULL;
-    hpd->hps[hpd->idx*hpd->K+1] = NULL;
+    retireNode(old, hpd);
     return key;
 }
+
+// int pop(lf_stack_t* stack, void* arg){
+//     hp_thread_data_t* hpd = arg;
+//     node_t* old;
+//     node_t* next;
+//     int key;
+//     while(1){
+//         old = atomic_load(&stack->top);
+//         if (old == NULL) {
+//             return 0;
+//         }
+//         hpd->hps[hpd->idx*hpd->K] = old;
+//         if(hpd->hps[hpd->idx*hpd->K] != atomic_load(&stack->top)) {
+//             continue;
+//         }
+//         next = old->next;
+//         hpd->hps[hpd->idx*hpd->K+1] = next;
+
+//         //Why would this be needed?
+//         // It says in the paper...
+//         if(hpd->hps[hpd->idx*hpd->K] != atomic_load(&stack->top)) {
+//             continue;
+//         }
+//         #ifdef TEST
+//             atomic_fetch_add(&n_cas, 1);
+//         #endif
+//         if (atomic_compare_exchange_weak(&stack->top, &old, next)){
+//             break;
+//         }
+
+//     }
+//     key = old->key;
+//     retireNode(old, hpd);
+//     hpd->hps[hpd->idx*hpd->K] = NULL;
+//     hpd->hps[hpd->idx*hpd->K+1] = NULL;
+//     return key;
+// }
 
 //Not lock free
 unsigned long sum(lf_stack_t* stack){
