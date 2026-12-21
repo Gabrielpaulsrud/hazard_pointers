@@ -17,12 +17,12 @@
 // #define TEST
 
 #define CYCLE_OPS 4096
-#define CYCLES 1000
+#define CYCLES 10
 #define PUSH 0
 #define POP  1
 #define SEED 0
 
-static const int n_work_threads = 100;
+static const int n_work_threads = 8;
 static const int K = 1; //Max number of hazard pointers used by a thread
 static const int MAX_NODES_IN_RETIRE = K * n_work_threads;
 
@@ -103,9 +103,7 @@ int main(void){
 
         thread_data_init_args_t init = {
             .hps = hp_record,
-            .rlist = NULL,
             .idx = i,
-            .r = 0,
             .max_r = MAX_NODES_IN_RETIRE,
             .K = K,
             .n_threads = n_work_threads

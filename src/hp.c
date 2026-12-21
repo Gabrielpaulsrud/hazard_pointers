@@ -36,41 +36,57 @@ void scan(hp_thread_data_t* hpd){
     }
 
     //Stage 2
-    hpd->r = 0;
-    list_node_t* tmp_list = hpd->rlist;
-    hpd->rlist = NULL;
 
-    while (tmp_list != NULL) {
-        if (in_array(plist, hp_cnt, tmp_list->data)){
-            list_push(&hpd->rlist, tmp_list->data);
-            hpd->r += 1;
+    // hpd->r = 0;
+    int kept = 0;
+    for(int i = 0; i<hpd->r; i++){
+        if (in_array(plist, hp_cnt, hpd->rlist[i])){
+            hpd->rlist[kept] = hpd->rlist[i];
+            kept+=1;
         }
-        else {
-            //TODO: For a more fair comparison, use a retire list for the different threads?
-            free(tmp_list->data);
+        else{
+            hpd->reclaim(hpd->rlist[i], hpd->reclaim_ctx);
         }
-        list_node_t* next = tmp_list->next;
-        free(tmp_list);
-        tmp_list = next;
     }
+    hpd->r = kept;
+
+    // hpd->r = 0;
+    // list_node_t* tmp_list = hpd->rlist;
+    // hpd->rlist = NULL;
+
+    // while (tmp_list != NULL) {
+    //     if (in_array(plist, hp_cnt, tmp_list->data)){
+    //         list_push(&hpd->rlist, tmp_list->data);
+    //         hpd->r += 1;
+    //     }
+    //     else {
+    //         //TODO: For a more fair comparison, use a retire list for the different threads?
+    //         // free(tmp_list->data);
+    //         hpd->reclaim(tmp_list->data, hpd->reclaim_ctx);
+    //     }
+    //     list_node_t* next = tmp_list->next;
+    //     free(tmp_list);
+    //     tmp_list = next;
+    // }
 }
 
 void retireNode(void* p, hp_thread_data_t* hpd){
     // hpd->rlist = g_slist_prepend(hpd->rlist, p);
-    list_push(&hpd->rlist, p);
+    // list_push(&hpd->rlist, p);
+    hpd->rlist[hpd->r] = p;
     hpd->r += 1;
-    if (hpd->r > hpd->max_r){
+    if (hpd->r >= hpd->max_r){
         scan(hpd);
     }
 }
 
-void init_hpd(hp_thread_data_t* hpd, _Atomic(void*)* hps, list_node_t* rlist, int idx, int r, int max_r, int K, int n_threads) {
-    hpd->hps = hps;
-    hpd->rlist = rlist;
-    hpd->idx = idx;
-    hpd->r = r;
-    hpd->max_r = max_r;
-    hpd->K = K;
-    hpd->n_threads = n_threads;
-}
+// void init_hpd(hp_thread_data_t* hpd, _Atomic(void*)* hps, list_node_t* rlist, int idx, int r, int max_r, int K, int n_threads) {
+//     hpd->hps = hps;
+//     hpd->rlist = rlist;
+//     hpd->idx = idx;
+//     hpd->r = r;
+//     hpd->max_r = max_r;
+//     hpd->K = K;
+//     hpd->n_threads = n_threads;
+// }
 

@@ -11,3 +11,4 @@ int pop(lf_stack_t* stack, void* arg);
 unsigned long sum(lf_stack_t* stack); //Not lock free
 lf_stack_t* init_stack(void);
 void delete_stack(lf_stack_t* stack);
+void reclaim(void* p, void* ctx);

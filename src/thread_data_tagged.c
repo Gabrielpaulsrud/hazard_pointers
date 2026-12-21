@@ -1,12 +1,12 @@
 #include <stdlib.h>
 
 #include "thread_data.h"
-#include "lock_free_stack.h"  // brings in node_t
+#include "lock_free_stack.h"
 
 void* create_impl_specific_thread_data(thread_data_init_args_t args) {
     (void)args;
 
-    // Per-thread intrusive free-list head (node_t linked via node_t::next)
+    // Per-thread free-list
     node_t** freelist = (node_t**)calloc(1, sizeof(node_t*));
     if (!freelist) return NULL;
 

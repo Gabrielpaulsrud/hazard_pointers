@@ -11,10 +11,44 @@ typedef struct lf_stack_t {
     _Atomic(node_t*) top;
 } lf_stack_t;
 
+node_t* new_node(node_t** free_list, int key) {
+    // First try to reuse a node from the stack-specific free list (free_list)
+    if (*free_list != NULL) {
+        node_t* recycled = *free_list;
+        // node_t* a = (node_t*)head->data;
+        // Remove the head element from the GSList
+        // *free_list = g_slist_delete_link(*free_list, head);
+        *free_list = recycled->next;
+        // Reinitialize the recycled node
+        recycled->key = key;
+        recycled->next = NULL;
+        return recycled;
+    }
+
+    // Free list empty: fall back to fresh allocation
+    node_t* a = calloc(1, sizeof(node_t));
+    if (!a) {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+    a->key = key;
+    a->next = NULL;
+    return a;
+}
+
+void reclaim(void* p, void* ctx) {
+    node_t** freelist = ctx;
+    node_t* n = p;
+    n->next = *freelist;
+    *freelist = n;
+}
+
 void push(lf_stack_t* stack, int key, void* arg){
-    (void)arg;
-    node_t* a = malloc(sizeof(node_t));
-    a->key=key;
+    hp_thread_data_t* hpd = arg;
+    // node_t* a = malloc(sizeof(node_t));
+    node_t** free_list = hpd->reclaim_ctx;
+
+    node_t* a = new_node(free_list, key);
     a->next = atomic_load(&stack->top);
     do {
         #ifdef TEST

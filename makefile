@@ -70,8 +70,9 @@ debug: CFLAGS += -O0 -g -fno-omit-frame-pointer
 debug: clean $(TARGET)
 
 asan: CFLAGS := $(filter-out -O3,$(CFLAGS))
-asan: CFLAGS += -O1 -g $(SANFLAGS)
-asan: LDFLAGS += -fsanitize=address -latomic
+asan: CFLAGS += -O3 -g $(SANFLAGS)
+# asan: LDFLAGS += -fsanitize=address -latomic # on linux
+asan: LDFLAGS += -fsanitize=address # on mac
 asan: clean $(TARGET)
 
 profile: CFLAGS := $(filter-out -O3,$(CFLAGS))
@@ -80,7 +81,7 @@ profile: clean $(TARGET)
 
 # Generate per-source annotated assembly (.s)
 asm: CFLAGS := $(filter-out -O3,$(CFLAGS))
-asm: CFLAGS += -O0 -g -fno-omit-frame-pointer -fno-inline -fverbose-asm
+asm: CFLAGS += -O3 -g -fno-omit-frame-pointer -fno-inline -fverbose-asm
 asm: clean
 	@mkdir -p $(ASM_DIR)
 	$(CC) $(CFLAGS) $(STACK_DEFS) -S -o $(ASM_DIR)/lock_free_stack_$(STACK).s $(SRC_DIR)/lock_free_stack_$(STACK).c

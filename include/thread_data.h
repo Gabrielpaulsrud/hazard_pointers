@@ -2,9 +2,7 @@
 #include "utils/list.h"
 typedef struct thread_data_init_args {
     _Atomic(void*)* hps;
-    list_node_t* rlist;
     int idx;
-    int r;
     int max_r;
     int K;
     int n_threads;

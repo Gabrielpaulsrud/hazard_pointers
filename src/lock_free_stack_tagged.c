@@ -18,14 +18,14 @@ typedef struct lf_stack_t {
 } lf_stack_t;
 
 
-node_t* new_node(node_t** rlist, int key) {
-    // First try to reuse a node from the stack-specific free list (rlist)
-    if (*rlist != NULL) {
-        node_t* recycled = *rlist;
+node_t* new_node(node_t** free_list, int key) {
+    // First try to reuse a node from the stack-specific free list (free_list)
+    if (*free_list != NULL) {
+        node_t* recycled = *free_list;
         // node_t* a = (node_t*)head->data;
         // Remove the head element from the GSList
-        // *rlist = g_slist_delete_link(*rlist, head);
-        *rlist = recycled->next;
+        // *free_list = g_slist_delete_link(*free_list, head);
+        *free_list = recycled->next;
         // Reinitialize the recycled node
         recycled->key = key;
         recycled->next = NULL;
@@ -44,12 +44,12 @@ node_t* new_node(node_t** rlist, int key) {
 }
 
 void push(lf_stack_t* s, int key, void* arg) {
-    node_t** rlist = (node_t**)arg;
+    node_t** free_list = (node_t**)arg;
     node_t* a;
     pointer_t old;
     pointer_t new;
     
-    a = new_node(rlist, key);
+    a = new_node(free_list, key);
     old = atomic_load(&s->top);
 
     new.node = a;
@@ -65,7 +65,7 @@ void push(lf_stack_t* s, int key, void* arg) {
 }
 
 int pop(lf_stack_t* s, void* arg){
-    node_t** rlist = (node_t**)arg;
+    node_t** free_list = (node_t**)arg;
 
     pointer_t old;
     pointer_t new;
@@ -82,8 +82,8 @@ int pop(lf_stack_t* s, void* arg){
             atomic_fetch_add(&n_cas, 1);
         #endif
     } while(!atomic_compare_exchange_weak(&s->top, &old, new));
-    old.node->next = *rlist;
-    *rlist = old.node;
+    old.node->next = *free_list;
+    *free_list = old.node;
     return old.node -> key;
 }
 
@@ -115,6 +115,13 @@ lf_stack_t* init_stack(void){
     
     
     pointer_t p = { .node = NULL, .num = 0 };
+    // printf("gaben");
+    // if (atomic_is_lock_free(&p)){
+    //     printf("YES lock free");
+    // }
+    // else{
+    //     printf("NOT lock free");
+    // }
     atomic_init(&stack->top, p);
     return stack;
 }
